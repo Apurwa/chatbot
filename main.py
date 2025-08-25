@@ -25,6 +25,7 @@ async def get():
 
 # WebSocket endpoint for real-time streaming
 @app.websocket("/ws/{thread_id}")     
+
 async def websocket_endpoint(websocket: WebSocket, thread_id: str):
     config = {"configurable": {"thread_id": thread_id}}
     await websocket.accept()
