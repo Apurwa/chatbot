@@ -30,5 +30,14 @@ async def websocket_endpoint(websocket: WebSocket, thread_id: str):
     await websocket.accept()
     while True:
         data = await websocket.receive_text()
-        async for event in graph.astream({"messages": [data]}, config=config, stream_mode="messages"):
-            await websocket.send_text(event[0].content)
+        
+        # Buffer to collect streaming text
+        full_response = ""
+        async for event in graph.astream(
+            {"messages": [data]}, config=config, stream_mode="messages"
+        ):
+            # Append instead of sending word by word
+            full_response += event[0].content
+        
+        # Send the full message once finished
+        await websocket.send_text(full_response)
